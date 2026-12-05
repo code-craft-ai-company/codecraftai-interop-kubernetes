@@ -44,9 +44,7 @@ def _pvc_info_from_sdk(pvc_object: object) -> PvcInfo:
     status = _attr(pvc_object, "status")
     phase = _attr(status, "phase") or "Pending"
     capacity_map = _attr(status, "capacity") or {}
-    capacity = ""
-    if isinstance(capacity_map, dict):
-        capacity = capacity_map.get("storage", "") or ""
+    capacity = _attr(capacity_map, "storage") or ""
 
     pvc_info = PvcInfo(
         name=name,

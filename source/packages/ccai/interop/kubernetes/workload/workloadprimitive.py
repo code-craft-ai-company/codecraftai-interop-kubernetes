@@ -103,6 +103,26 @@ class WorkloadPrimitive:
         labels[SPEC_NAME_LABEL_KEY] = spec_name
         return labels
 
+    def selector_labels(self, *, spec_name: str) -> Dict[str, str]:
+        """
+            Compose the label map a workload uses as its pod selector
+            (``spec.selector.matchLabels``).
+
+            A selector cannot be changed once the workload exists, so it
+            holds only the two codecraftai-managed labels, which never change
+            for a given spec name. Caller-supplied labels stay on the
+            resource and on the pod template, where they can be changed by a
+            later ``apply``.
+
+            :param spec_name: The name of the spec being applied.
+
+            :returns: The selector label map.
+        """
+        labels: Dict[str, str] = {}
+        labels[MANAGED_LABEL_KEY] = MANAGED_LABEL_VALUE
+        labels[SPEC_NAME_LABEL_KEY] = spec_name
+        return labels
+
     def assert_adoptable(self, *, name: str, existing_labels: Optional[Dict[str, str]]) -> None:
         """
             Verify an existing resource carries the codecraftai-managed label

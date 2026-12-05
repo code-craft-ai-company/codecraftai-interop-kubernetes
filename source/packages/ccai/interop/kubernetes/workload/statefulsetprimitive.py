@@ -71,6 +71,11 @@ class StatefulSetPrimitive(WorkloadPrimitive):
             Create or patch the StatefulSet (read-before-create idempotent
             apply) with the codecraftai-managed labels attached.
 
+            The pod selector holds only the codecraftai-managed labels
+            (see :meth:`selector_labels`); the labels of ``spec.labels`` go
+            on the resource and on the pod template, so a later apply may
+            change them.
+
             :param spec: The :class:`StatefulSetSpec` request payload.
             :param namespace: The target namespace.
             :param aspects: Behaviour parameters for the call.
@@ -84,6 +89,7 @@ class StatefulSetPrimitive(WorkloadPrimitive):
         logger = self._logger(aspects)
 
         labels = self.managed_labels(spec_name=spec.name, extra=spec.labels)
+        selector_labels = self.selector_labels(spec_name=spec.name)
 
         env_list = []
         for env_key in sorted(spec.env.keys()):
@@ -111,7 +117,7 @@ class StatefulSetPrimitive(WorkloadPrimitive):
             "spec": {
                 "replicas": spec.replicas,
                 "serviceName": spec.service_name,
-                "selector": {"matchLabels": labels},
+                "selector": {"matchLabels": selector_labels},
                 "template": {
                     "metadata": {"labels": labels},
                     "spec": pod_spec,

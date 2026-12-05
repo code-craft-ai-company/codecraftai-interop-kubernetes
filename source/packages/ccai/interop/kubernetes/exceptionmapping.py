@@ -2,8 +2,9 @@
     .. module:: exceptionmapping
     :platform: Darwin, Linux, Unix, Windows
     :synopsis: Provides the :func:`reclassify_api_exception` helper which
-        translates a ``kubernetes`` SDK ``ApiException`` into the ccai
-        typed exception hierarchy.
+        translates an API-server error response (the REST client's
+        ``KubernetesApiRequestError``, or an SDK-style ``ApiException``)
+        into the ccai typed exception hierarchy.
 
     .. moduleauthor:: Myron Walker <myron.walker@gmail.com>
 """
@@ -14,6 +15,10 @@ __credits__ = []
 
 
 import os
+
+from ccai.restclient.kubernetes.kubernetesapierror import (
+    KubernetesApiRequestError,
+)
 
 from ccai.interop.kubernetes.exceptions.kuberneteserrors import (
     KubernetesApiError,
@@ -34,23 +39,29 @@ STATUS_TO_EXCEPTION = {
 
 def is_api_exception(error: BaseException) -> bool:
     """
-        Decide whether ``error`` is a ``kubernetes`` SDK ``ApiException``
-        (or a test double that mimics it) and is therefore safe to
-        reclassify into the ccai typed exception hierarchy.
+        Decide whether ``error`` is an API-server error response and is
+        therefore safe to reclassify into the ccai typed exception
+        hierarchy.
 
         Anything else — ``SemanticError``, ``TypeError``, ``ValueError`` and
         other programming-defect errors — must NOT be reclassified; it has
         to bubble untouched so callers and the audit can see the real fault.
 
-        The check is structural: the SDK ``ApiException`` is identified by a
-        class name ending in ``ApiException`` together with the ``status``
-        attribute it always carries. This avoids a hard import of the SDK
-        at module-import time.
+        The error the REST client raises for a non-success status,
+        :class:`ccai.restclient.kubernetes.kubernetesapierror.KubernetesApiRequestError`,
+        is recognised by type. The structural check is kept for the
+        ``kubernetes`` SDK ``ApiException`` and for test doubles that mimic
+        it: a class name ending in ``ApiException`` together with the
+        ``status`` attribute it always carries.
 
         :param error: The caught exception instance to classify.
 
-        :returns: ``True`` when ``error`` is an SDK API exception.
+        :returns: ``True`` when ``error`` is an API-server error response.
     """
+    if isinstance(error, KubernetesApiRequestError):
+        rtnval = True
+        return rtnval
+
     type_name = type(error).__name__
     is_named_api_exception = type_name.endswith("ApiException")
     has_status_attribute = hasattr(error, "status")
