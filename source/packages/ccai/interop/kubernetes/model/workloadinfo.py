@@ -2,8 +2,8 @@
     .. module:: workloadinfo
     :platform: Darwin, Linux, Unix, Windows
     :synopsis: Provides the typed ``*Info`` response DTOs for the workload
-        primitives (Job, Deployment, StatefulSet, PVC, Service, Ingress,
-        Namespace). Each DTO carries the runtime status fields needed by
+        primitives (Job, Deployment, StatefulSet, DaemonSet, PVC, Service,
+        Ingress, Namespace). Each DTO carries the runtime status fields needed by
         waiters and by inventory consumers.
 
     .. moduleauthor:: Myron Walker <myron.walker@gmail.com>
@@ -89,6 +89,40 @@ class StatefulSetInfo:
 
 
 @dataclass
+class DaemonSetInfo:
+    """
+        Runtime status of a Kubernetes DaemonSet.
+
+        :param name: The DaemonSet name.
+        :param namespace: The namespace the DaemonSet lives in.
+        :param desired_number_scheduled: The number of nodes that should run
+            the daemon pod (``status.desiredNumberScheduled``).
+        :param current_number_scheduled: The number of nodes running at
+            least one daemon pod (``status.currentNumberScheduled``).
+        :param number_ready: The number of nodes with a ready daemon pod
+            (``status.numberReady``).
+        :param updated_number_scheduled: The number of nodes running the
+            updated daemon pod (``status.updatedNumberScheduled``).
+        :param number_available: The number of nodes with an available
+            daemon pod (``status.numberAvailable``).
+        :param generation: The DaemonSet ``metadata.generation``.
+        :param observed_generation: The generation the DaemonSet controller
+            last acted on (``status.observedGeneration``).
+        :param labels: The label map attached to the DaemonSet.
+    """
+    name: str
+    namespace: str
+    desired_number_scheduled: int
+    current_number_scheduled: int
+    number_ready: int
+    updated_number_scheduled: int
+    number_available: int
+    generation: int = 0
+    observed_generation: int = 0
+    labels: Dict[str, str] = field(default_factory=dict)
+
+
+@dataclass
 class PvcInfo:
     """
         Runtime status of a Kubernetes PersistentVolumeClaim.
@@ -164,6 +198,7 @@ __all__ = [
     "JobInfo",
     "DeploymentInfo",
     "StatefulSetInfo",
+    "DaemonSetInfo",
     "PvcInfo",
     "ServiceInfo",
     "IngressInfo",

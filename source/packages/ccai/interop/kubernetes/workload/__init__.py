@@ -2,7 +2,8 @@
     .. module:: workload
     :platform: Darwin, Linux, Unix, Windows
     :synopsis: The workload primitives layer — typed helpers for Job,
-        Deployment, StatefulSet, PVC, Service, Ingress and Namespace. Each
+        Deployment, StatefulSet, DaemonSet, PVC, Service, Ingress and
+        Namespace. Each
         helper is a thin typed wrapper over the official ``kubernetes`` SDK
         exposing create/get/list/delete/wait normalised to the ccai
         ``Aspects`` pattern.

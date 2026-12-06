@@ -4,7 +4,7 @@
 
 The `kubernetes-workload-primitives` feature delivers typed helpers for the
 Kubernetes resource kinds the WorkloadVenue provisioners need: `Job`, `Deployment`,
-`StatefulSet`, `PersistentVolumeClaim`, `Service`, `Ingress`. Each primitive
+`StatefulSet`, `DaemonSet`, `PersistentVolumeClaim`, `Service`, `Ingress`. Each primitive
 exposes the standard CRUD + wait surface (`apply`, `delete`, `get`, `list`,
 plus type-appropriate waiters) and operates against the `KubernetesClient`
 delivered by `kubernetes-client`.
@@ -52,6 +52,11 @@ reach a usable state, so I can verify the apply succeeded.
    aspects)` similarly.
 4. THE SYSTEM SHALL provide `PersistentVolumeClaim.wait_for_bound(name,
    namespace, aspects)` that blocks until `phase == Bound`.
+5. THE SYSTEM SHALL provide `DaemonSet.wait_for_ready(name, namespace,
+   aspects)` that blocks until the rollout is complete:
+   `status.observedGeneration >= metadata.generation` and both
+   `status.numberReady` and `status.updatedNumberScheduled` equal
+   `status.desiredNumberScheduled` (1.4.0, MYT-077).
 
 ---
 
@@ -60,7 +65,7 @@ reach a usable state, so I can verify the apply succeeded.
 #### Acceptance Criteria
 
 1. THE SYSTEM SHALL provide typed `*Spec` request payloads for each primitive
-   (`JobSpec`, `DeploymentSpec`, `StatefulSetSpec`, `PvcSpec`, `ServiceSpec`,
+   (`JobSpec`, `DeploymentSpec`, `StatefulSetSpec`, `DaemonSetSpec`, `PvcSpec`, `ServiceSpec`,
    `IngressSpec`) as `SchemaObject` subclasses.
 2. THE SYSTEM SHALL provide typed `*Info` response DTOs for each primitive that
    carry the runtime status fields needed by waiters and inventory.

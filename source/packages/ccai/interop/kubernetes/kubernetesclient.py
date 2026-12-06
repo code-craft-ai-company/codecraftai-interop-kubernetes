@@ -41,7 +41,8 @@ class KubernetesClient:
         It owns kubeconfig loading, the active context and namespace,
         exception reclassification, the health probe, and the workload
         primitive sub-clients (``jobs``, ``deployments``, ``statefulsets``,
-        ``pvcs``, ``services``, ``ingresses``).
+        ``daemonsets``, ``pvcs``, ``services``, ``ingresses``,
+        ``namespaces``).
 
         The ``*_api`` attribute names are retained from the SDK era so the
         workload primitives and any consumer code keep their call sites; each
@@ -108,6 +109,7 @@ class KubernetesClient:
         self.jobs = None
         self.deployments = None
         self.statefulsets = None
+        self.daemonsets = None
         self.pvcs = None
         self.services = None
         self.ingresses = None
@@ -172,6 +174,9 @@ class KubernetesClient:
         from ccai.interop.kubernetes.workload.statefulsetprimitive import (
             StatefulSetPrimitive,
         )
+        from ccai.interop.kubernetes.workload.daemonsetprimitive import (
+            DaemonSetPrimitive,
+        )
         from ccai.interop.kubernetes.workload.pvcprimitive import PvcPrimitive
         from ccai.interop.kubernetes.workload.serviceprimitive import (
             ServicePrimitive,
@@ -186,6 +191,7 @@ class KubernetesClient:
         self.jobs = JobPrimitive(client=self)
         self.deployments = DeploymentPrimitive(client=self)
         self.statefulsets = StatefulSetPrimitive(client=self)
+        self.daemonsets = DaemonSetPrimitive(client=self)
         self.pvcs = PvcPrimitive(client=self)
         self.services = ServicePrimitive(client=self)
         self.ingresses = IngressPrimitive(client=self)
