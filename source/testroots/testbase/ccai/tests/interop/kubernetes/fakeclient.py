@@ -85,6 +85,81 @@ class ResourceFacade:
         return
 
 
+class PluralResourceFacade:
+    """
+        Backs the REST client's generic namespaced verbs
+        (``create_namespaced``, ``read_namespaced``, ``patch_namespaced``,
+        ``delete_namespaced``, ``list_namespaced``) for the resource plurals
+        a primitive reaches through them, each against its own
+        :class:`FakeNamespacedApi` store.
+
+        :ivar apis: The :class:`FakeNamespacedApi` per plural.
+    """
+
+    def __init__(self, *, plurals):
+        """
+            Initialise a :class:`PluralResourceFacade`.
+
+            :param plurals: The plural resource names to back.
+
+            :returns: ``None``
+        """
+        self.apis = {}
+        for plural in plurals:
+            self.apis[plural] = FakeNamespacedApi()
+        return
+
+    def api_for(self, plural):
+        """
+            Return the fake store of a plural; an unknown plural fails the
+            test rather than being answered.
+
+            :param plural: The plural resource name.
+
+            :returns: The :class:`FakeNamespacedApi` for ``plural``.
+            :raises: AssertionError
+        """
+        if plural not in self.apis:
+            raise AssertionError("unexpected generic verb plural: {}".format(plural))
+        found = self.apis[plural]
+        return found
+
+    def bind(self, target):
+        """
+            Bind the generic verb methods onto a ``MagicMock`` api group.
+
+            :param target: The ``MagicMock`` to bind the verbs onto.
+
+            :returns: ``None``
+        """
+        def do_read(*, plural, namespace, name, **kwargs):
+            result = self.api_for(plural).read(namespace=namespace, name=name)
+            return result
+
+        def do_create(*, plural, namespace, body, **kwargs):
+            result = self.api_for(plural).create(namespace=namespace, body=body)
+            return result
+
+        def do_patch(*, plural, namespace, name, body, **kwargs):
+            result = self.api_for(plural).patch(namespace=namespace, name=name, body=body)
+            return result
+
+        def do_delete(*, plural, namespace, name, **kwargs):
+            result = self.api_for(plural).delete(namespace=namespace, name=name)
+            return result
+
+        def do_list(*, plural, namespace, **kwargs):
+            result = self.api_for(plural).list(namespace=namespace)
+            return result
+
+        target.read_namespaced = MagicMock(side_effect=do_read)
+        target.create_namespaced = MagicMock(side_effect=do_create)
+        target.patch_namespaced = MagicMock(side_effect=do_patch)
+        target.delete_namespaced = MagicMock(side_effect=do_delete)
+        target.list_namespaced = MagicMock(side_effect=do_list)
+        return
+
+
 def build_fake_client(*, namespace="default"):
     """
         Construct a :class:`KubernetesClient` with all SDK Api facades
@@ -127,6 +202,10 @@ def build_fake_client(*, namespace="default"):
         delete_name="delete_namespaced_stateful_set",
         list_name="list_namespaced_stateful_set",
     )
+    # DaemonSets go through the apps group's generic verbs (plural
+    # "daemonsets"); the store is facades["daemonset"].api_for("daemonsets").
+    apps_generic = PluralResourceFacade(plurals=["daemonsets"])
+    facades["daemonset"] = apps_generic
     facades["pvc"] = ResourceFacade(
         read_name="read_namespaced_persistent_volume_claim",
         create_name="create_namespaced_persistent_volume_claim",
@@ -157,6 +236,7 @@ def build_fake_client(*, namespace="default"):
     facades["job"].bind(batch_api)
     facades["deployment"].bind(apps_api)
     facades["statefulset"].bind(apps_api)
+    apps_generic.bind(apps_api)
     facades["pvc"].bind(core_api)
     facades["service"].bind(core_api)
     facades["ingress"].bind(networking_api)
@@ -169,4 +249,9 @@ def build_fake_client(*, namespace="default"):
     return client, facades
 
 
-__all__ = ["build_fake_client", "ResourceFacade", "FakeApiException"]
+__all__ = [
+    "build_fake_client",
+    "ResourceFacade",
+    "PluralResourceFacade",
+    "FakeApiException",
+]

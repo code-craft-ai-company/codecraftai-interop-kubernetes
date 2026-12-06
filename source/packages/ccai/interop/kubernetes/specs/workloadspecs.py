@@ -3,7 +3,8 @@
     :platform: Darwin, Linux, Unix, Windows
     :synopsis: Provides the concrete typed request payload specs for the
         workload primitives: :class:`JobSpec`, :class:`DeploymentSpec`,
-        :class:`StatefulSetSpec`, :class:`PvcSpec`, :class:`ServiceSpec`,
+        :class:`StatefulSetSpec`, :class:`DaemonSetSpec`, :class:`PvcSpec`,
+        :class:`ServiceSpec`,
         :class:`IngressSpec` and :class:`NamespaceSpec`.
 
     .. moduleauthor:: Myron Walker <myron.walker@gmail.com>
@@ -166,6 +167,51 @@ class StatefulSetSpec(WorkloadSpec):
         return
 
 
+class DaemonSetSpec(WorkloadSpec):
+    """
+        Typed request payload for :meth:`DaemonSetPrimitive.apply`.
+
+        A DaemonSet runs one pod on every node its ``node_selector``
+        matches, so unlike :class:`DeploymentSpec` it has no replica count.
+    """
+
+    REQUIRED_FIELDS: Tuple[str, ...] = ("name", "image")
+
+    def __init__(
+        self,
+        *,
+        name: str,
+        image: str,
+        container_port: Optional[int] = None,
+        env: Optional[Dict[str, str]] = None,
+        resources: Optional[Dict[str, Dict[str, str]]] = None,
+        labels: Optional[Dict[str, str]] = None,
+        node_selector: Optional[Dict[str, str]] = None,
+    ) -> None:
+        """
+            Initialise a :class:`DaemonSetSpec`.
+
+            :param name: The DaemonSet name.
+            :param image: The container image reference.
+            :param container_port: An optional container port to expose.
+            :param env: A name -> value environment variable map.
+            :param resources: A ``requests`` / ``limits`` resource map.
+            :param labels: Extra labels to attach to the DaemonSet.
+            :param node_selector: A node-selector label map choosing the
+                nodes the DaemonSet runs on.
+
+            :returns: ``None``
+        """
+        self.name = name
+        self.image = image
+        self.container_port = container_port
+        self.env = env if env is not None else {}
+        self.resources = resources if resources is not None else {}
+        self.labels = labels if labels is not None else {}
+        self.node_selector = node_selector if node_selector is not None else {}
+        return
+
+
 class PvcSpec(WorkloadSpec):
     """
         Typed request payload for :meth:`PvcPrimitive.apply`.
@@ -312,6 +358,7 @@ __all__ = [
     "JobSpec",
     "DeploymentSpec",
     "StatefulSetSpec",
+    "DaemonSetSpec",
     "PvcSpec",
     "ServiceSpec",
     "IngressSpec",

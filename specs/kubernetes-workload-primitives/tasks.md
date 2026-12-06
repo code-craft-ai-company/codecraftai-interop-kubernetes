@@ -37,6 +37,11 @@
 
 - [x] 17. Wire each primitive's CRUD onto `KubernetesClient.<accessor>`.
 
+- [x] 23. `DaemonSetSpec` + `DaemonSetInfo`; `DaemonSetPrimitive` — apply / delete / get /
+  list / `wait_for_ready`, on `KubernetesClient.daemonsets` (1.4.0, MYT-077). The REST
+  client has no DaemonSet-named verbs, so it uses `apps_v1`'s generic namespaced verbs
+  with plural `daemonsets`.
+
 ## Tests
 
 - [x] 18. CRUD unit tests per primitive (happy, not-found, conflict).
